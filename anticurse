@@ -1,0 +1,35 @@
+local Players = game:GetService("Players")
+local TextChatService = game:GetService("TextChatService")
+local LocalPlayer = Players.LocalPlayer
+
+local labubu = {
+    Enabled = true,
+    Text = "我是狗"
+}
+
+local function isTextChatServiceEnabled()
+    local ok, ver = pcall(function()
+        return TextChatService.ChatVersion
+    end)
+    return ok and ver == Enum.ChatVersion.TextChatService
+end
+
+local function rewriteOthersMessages()
+    if not labubu.Enabled then return end
+    if not isTextChatServiceEnabled() then return end
+
+    pcall(function()
+        TextChatService.OnIncomingMessage = function(message: TextChatMessage)
+            local src = message.TextSource
+            if src and LocalPlayer and src.UserId ~= LocalPlayer.UserId then
+                local props = Instance.new("TextChatMessageProperties")
+                props.PrefixText = message.PrefixText
+                props.Text = labubu.Text
+                return props
+            end
+            return nil
+        end
+    end)
+end
+
+rewriteOthersMessages()
